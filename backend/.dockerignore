@@ -1,0 +1,10 @@
+.env
+.env.docker
+dist
+test
+node_modules
+.prettierrc
+eslintcongig.js
+README.md
+.git
+.gitignore

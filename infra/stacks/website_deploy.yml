@@ -1,0 +1,101 @@
+services:
+
+    chat_service:
+        image: ${HOST_TAILSCALE_IP}:${REGISTRY_PORT}/backend:latest
+        secrets:
+          - jwt_secret_key
+        networks:
+            - site_net
+        command:
+          - node
+          - dist/apps/chat-service/main.js
+        deploy:
+          replicas: 1
+        healthcheck:
+          test: ["CMD", "/app/healthcheck.sh"]
+          interval: 15s
+          timeout: 3s
+          retries: 3
+          start_period: 15s
+
+    users_service:
+        image: ${HOST_TAILSCALE_IP}:${REGISTRY_PORT}/backend:latest
+        environment:
+          - DB_USERS_HOST=users_db
+          - FORTYTWO_API_TOKENEXCHANGE=http://nginx:420/fortytwoapi/oauth/token
+          - FORTYTWO_REDIRECT_URI=https://${HOST_IP}:8443/auth/callback
+          - FORTYTWO_API=http://nginx:420/fortytwoapi/v2
+          - FORTYTWO_CLIENT_ID=${API_42_CLIENT_ID}
+        secrets:
+          - db_users_db_name
+          - db_users_username
+          - db_users_password
+          - fortytwo_client_secret
+          - jwt_secret_key
+        networks:
+          - site_net
+        command:
+          - node
+          - dist/apps/user-service/main.js
+        deploy:
+            replicas: 1
+        healthcheck:
+          test: ["CMD", "/app/healthcheck.sh"]
+          interval: 15s
+          timeout: 3s
+          retries: 3
+          start_period: 15s
+
+    users_db:
+        image: ${HOST_TAILSCALE_IP}:${REGISTRY_PORT}/users_db:latest
+        environment:
+          - POSTGRES_PASSWORD=$$(cat "/run/secrets/db_users_postgres_password")
+        secrets:
+          - db_users_db_name
+          - db_users_username
+          - db_users_password
+          - db_users_postgres_password
+        volumes:
+          - users_data:/var/lib/postgresql/
+        networks:
+          - site_net
+        deploy:
+          replicas: 1
+          placement:
+            constraints:
+              - node.labels.leader == true
+        healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U postgres"]
+          interval: 3s
+          timeout: 5s
+          retries: 5
+          start_period: 5s
+
+networks:
+    site_net:
+        external: true
+    swarm_net:
+        external: true
+
+volumes:
+    users_data:
+
+secrets:
+    db_users_db_name:
+      external: true
+    db_users_username:
+      external: true
+    db_users_password:
+      external: true
+    db_users_postgres_password:
+      external: true
+    fortytwo_client_secret:
+      external: true
+    jwt_secret_key:
+      external: true
+    db_game_db_name:
+      external: true
+    db_game_username:
+      external: true
+    db_game_password:
+      external: true

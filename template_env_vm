@@ -1,0 +1,20 @@
+#Put the needed environment variables and secrets for the project in this file
+# Variable form:  name=value
+# Secret form:    (s_)name=value -> Secrets need to be prefixed by s_
+# Keep it tidy
+
+###############################################################################
+# GENERAL                                                                     #
+###############################################################################
+# users defined
+BASE_DIR=
+BASE_IMG=
+VM_DIR=
+
+###############################################################################
+# Node Password                                                               #
+###############################################################################
+# base_node image password 
+p_root_password=
+# users defined
+p_user_password=
