@@ -149,7 +149,7 @@ setup_node:
 # Leader
 # ---------------------------------------------------------------------------
 
-leader: install_deps
+leader: 
 	@$(MAKE) setup_node TYPE="leader"
 	@ssh -tt \
 		-p$(SSH_PORT) \

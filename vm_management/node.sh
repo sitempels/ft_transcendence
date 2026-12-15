@@ -135,6 +135,7 @@ wait_for_ssh() {
             exit 1
         fi
     done
+    sleep 2
 
     set -e
 }
@@ -604,6 +605,7 @@ else
     # -----------------------------------------------------------------------
 
     run_setup_script
+    sleep 5
 
     set -e
 
@@ -612,17 +614,7 @@ else
     # -----------------------------------------------------------------------
 
     log_info "Waiting for VM SSH connection to restart"
-
-    while ssh \
-        -p "$SSH_PORT" \
-        -o IdentitiesOnly=yes \
-        -i "$SSH_KEY" \
-        -o ConnectTimeout=2 \
-        -o BatchMode=yes \
-        "$VM_USER@$SSH_HOST" true >/dev/null 2>&1; do
-
-        sleep 2
-    done
+    wait_for_ssh
 
     # -----------------------------------------------------------------------
     # Switch to User
@@ -635,7 +627,6 @@ else
 
     log_info "Current user: $VM_USER"
 
-    wait_for_ssh
 
     # -----------------------------------------------------------------------
     # Copy Project Files
